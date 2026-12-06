@@ -1,0 +1,76 @@
+---
+- name: Check whether the Let's Encrypt certificate exists
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ wso_domain }}/fullchain.pem"
+  register: nginx_cert_stat
+
+- name: Create the mTLS directory
+  ansible.builtin.file:
+    path: /etc/nginx/mtls
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the CA certificate used to verify clients
+  ansible.builtin.copy:
+    src: ca.crt
+    dest: /etc/nginx/mtls/ca.crt
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart nginx
+
+- name: Install the certificate revocation list
+  ansible.builtin.copy:
+    src: ca.crl
+    dest: /etc/nginx/mtls/ca.crl
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart nginx
+
+- name: Install the main nginx configuration
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart nginx
+
+- name: Install nginx snippets
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/nginx/snippets/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - wso-tls.conf
+    - wso-mtls.conf
+  notify: Restart nginx
+
+- name: Install the WebSelfOps site configuration
+  ansible.builtin.template:
+    src: webselfops.conf.j2
+    dest: /etc/nginx/conf.d/webselfops.conf
+    owner: root
+    group: root
+    mode: "0644"
+  vars:
+    nginx_cert_present: "{{ nginx_cert_stat.stat.exists }}"
+  notify: Restart nginx
+
+- name: Validate the nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Apply the nginx configuration now
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure nginx is enabled and running
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: started

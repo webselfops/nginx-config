@@ -1,0 +1,29 @@
+---
+# nginx and certbot depend on each other: Let's Encrypt needs port 80 served
+# by nginx, and the HTTPS server block needs the issued certificate. So the
+# play configures nginx twice, first without and then with the HTTPS block.
+- name: Deploy the WebSelfOps nginx server with mTLS
+  hosts: all
+  become: true
+  pre_tasks:
+    - name: Require the domain and the Let's Encrypt contact address
+      ansible.builtin.assert:
+        that:
+          - wso_domain | default('') | length > 0
+          - wso_certbot_email | default('') | length > 0
+        fail_msg: "Run through make deploy, or pass -e wso_domain=... -e wso_certbot_email=..."
+        quiet: true
+
+  tasks:
+    - name: Install nginx and serve HTTP (ACME challenge and redirect)
+      ansible.builtin.import_role:
+        name: nginx
+
+    - name: Obtain the Let's Encrypt certificate
+      ansible.builtin.import_role:
+        name: certbot
+
+    - name: Enable the HTTPS server with mTLS
+      ansible.builtin.import_role:
+        name: nginx
+        tasks_from: configure

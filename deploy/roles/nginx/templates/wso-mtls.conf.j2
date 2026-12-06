@@ -1,0 +1,24 @@
+# {{ ansible_managed }}
+# Clients must present a certificate issued by our private CA and not revoked.
+# Otherwise nginx answers with an error and serves nothing else.
+ssl_client_certificate /etc/nginx/mtls/ca.crt;
+ssl_verify_client on;
+ssl_verify_depth 1;
+ssl_crl /etc/nginx/mtls/ca.crl;
+
+# On failure nginx uses its own codes, 496 (no certificate) and 495 (certificate
+# revoked, expired or not from our CA), and by default sends both as 400. Answer
+# 401 and 403 instead. The 401 has no WWW-Authenticate header: there is no
+# standard scheme for TLS client certificates.
+error_page 496 = @wso_mtls_missing;
+error_page 495 = @wso_mtls_rejected;
+
+location @wso_mtls_missing {
+    default_type text/plain;
+    return 401 "Client certificate required.\n";
+}
+
+location @wso_mtls_rejected {
+    default_type text/plain;
+    return 403 "Client certificate rejected.\n";
+}

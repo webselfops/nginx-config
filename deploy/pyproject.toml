@@ -1,0 +1,18 @@
+[project]
+name = "wso-deploy"
+version = "0.1.0"
+description = "Ansible deployment of the WebSelfOps nginx server with mTLS"
+requires-python = ">=3.12"
+dependencies = [
+    "ansible-core>=2.17",
+    # cryptography 51 deprecates DSA and warns when ansible-core imports it
+    # (still true as of ansible-core 2.22.1). Drop this pin once ansible-core
+    # stops importing DSA.
+    "cryptography<51",
+]
+
+[dependency-groups]
+dev = ["ansible-lint>=25"]
+
+[tool.uv]
+package = false

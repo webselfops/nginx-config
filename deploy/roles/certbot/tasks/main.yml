@@ -1,0 +1,27 @@
+---
+- name: Install certbot
+  ansible.builtin.apt:
+    name: certbot
+    state: present
+
+- name: Obtain the certificate through the nginx-served webroot
+  ansible.builtin.command:
+    argv:
+      - certbot
+      - certonly
+      - --webroot
+      - --webroot-path=/var/www/certbot
+      - --domain={{ wso_domain }}
+      - --email={{ wso_certbot_email }}
+      - --agree-tos
+      - --no-eff-email
+      - --non-interactive
+    creates: "/etc/letsencrypt/live/{{ wso_domain }}/fullchain.pem"
+
+- name: Reload nginx after every renewal
+  ansible.builtin.template:
+    src: reload-nginx.sh.j2
+    dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+    owner: root
+    group: root
+    mode: "0755"

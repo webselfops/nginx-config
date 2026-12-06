@@ -1,0 +1,3 @@
+---
+# wso_domain and wso_certbot_email are passed by `make deploy`, which holds
+# their defaults (WSO_DOMAIN and WSO_CERTBOT_EMAIL in deploy/Makefile).

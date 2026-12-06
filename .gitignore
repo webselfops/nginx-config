@@ -4,6 +4,9 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 
+# Ansible
+deploy/.ansible/
+
 # Issued client credentials (contain client private keys)
 ca/issued/
 *.p12

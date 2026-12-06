@@ -1,0 +1,4 @@
+# ca.crt and ca.crl are copied here from ca/ by the root Makefile before each
+# deploy. ca/ is the source of truth, so the copies are not committed.
+*
+!.gitignore
