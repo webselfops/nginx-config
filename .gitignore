@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+
+# Issued client credentials (contain client private keys)
+ca/issued/
+*.p12
+*.pfx
+
+# Exported git-crypt symmetric keys: never commit these
+git-crypt*.key
+*.git-crypt-key
