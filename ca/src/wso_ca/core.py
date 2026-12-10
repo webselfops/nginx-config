@@ -4,8 +4,6 @@ Nothing here touches the filesystem or the command line, so this module can be
 imported as-is by a future self-service CA API.
 """
 
-from __future__ import annotations
-
 import datetime as dt
 from collections.abc import Iterable
 

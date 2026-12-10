@@ -2,7 +2,7 @@
 name = "wso-ca"
 version = "0.1.0"
 description = "Private certificate authority for WebSelfOps mTLS client certificates"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = ["cryptography>=44"]
 
 [project.scripts]
@@ -20,7 +20,7 @@ packages = ["src/wso_ca"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S"]
@@ -31,7 +31,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S"]
 [tool.pyright]
 include = ["src", "tests"]
 typeCheckingMode = "strict"
-pythonVersion = "3.12"
+pythonVersion = "3.14"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,7 +1,5 @@
 """Command line interface: a thin layer over `core` and `store`."""
 
-from __future__ import annotations
-
 import argparse
 import re
 import secrets

@@ -7,8 +7,6 @@ db/issued.json   registry of issued certificates (serials, revocations)
 issued/          client .p12 bundles; gitignored, they hold private keys
 """
 
-from __future__ import annotations
-
 import datetime as dt
 import json
 import os
